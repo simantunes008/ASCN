@@ -1,0 +1,2 @@
+# Variable that defines the Docker image for Swap
+moonshot_image: simantunes008/moonshot

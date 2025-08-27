@@ -1,0 +1,5 @@
+- name: "Undeploy Moonshot Application & PostgreSQL"
+  hosts: localhost
+  gather_facts: false
+  roles:
+    - moonshot_undeploy

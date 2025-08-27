@@ -1,0 +1,6 @@
+---
+- name: Deploy Horizontal Pod Autoscaler (HPA)
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'main.yml') | from_yaml}}"
+  when: hpa_enabled | default(true)

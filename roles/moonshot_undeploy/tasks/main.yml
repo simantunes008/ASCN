@@ -1,0 +1,37 @@
+- name: Delete Moonshot Application Deployment
+  kubernetes.core.k8s:
+    name: moonshot  
+    namespace: default
+    state: absent
+    kind: Deployment
+
+- name: Delete Moonshot Application Service
+  kubernetes.core.k8s:
+    name: moonshot-service
+    namespace: default
+    state: absent
+    kind: Service
+
+- name: Delete PostgreSQL Deployment
+  kubernetes.core.k8s:
+    name: postgres-deployment
+    namespace: default
+    state: absent
+    kind: Deployment
+  when: delete_data | bool
+
+- name: Delete PostgreSQL Service
+  kubernetes.core.k8s:
+    name: moonshot-db
+    namespace: default
+    state: absent
+    kind: Service
+  when: delete_data | bool
+
+- name: Delete PersistentVolumeClaims for PostgreSQL
+  kubernetes.core.k8s:
+    name: postgres-pvc
+    namespace: default
+    state: absent
+    kind: PersistentVolumeClaim
+  when: delete_data | bool

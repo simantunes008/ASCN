@@ -1,0 +1,38 @@
+- name: Create a Deployment for Moonshot
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'moonshot-deployment.yml') | from_yaml }}"
+    wait: true
+
+- name: Create a service for exposing Moonshot
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'moonshot-service.yml') | from_yaml }}"
+    wait: true
+
+- name: Wait till Moonshot pod is created
+  kubernetes.core.k8s_info:
+    kind: Pod
+    namespace: default
+    label_selectors:
+      - app=moonshot
+    wait: true
+    wait_sleep: 5
+    wait_timeout: 180
+  register: moonshot_pod_info
+
+- name: Wait for LoadBalancer IP to be assigned
+  kubernetes.core.k8s_info:
+    kind: Service
+    namespace: default
+    name: moonshot-service
+  register: moonshot_service_info
+  until: moonshot_service_info.resources[0].status.loadBalancer.ingress is defined
+  retries: 10
+  delay: 6
+
+- name: Update app_ip var
+  ansible.builtin.replace:
+    path: inventory/gcp.yml
+    regexp: 'app_ip: .*'
+    replace: "app_ip: {{ moonshot_service_info.resources[0].status.loadBalancer.ingress[0].ip }}"
